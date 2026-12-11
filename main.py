@@ -6,33 +6,32 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     name = os.listdir(in_dir)[0]
     with open(in_dir + "/" + name, "rb") as f:
-        data = f.read().split()
-    nums = list(map(int, data))
+        nums = list(map(int, f.read().split()))
     n = nums[0]
     if n == 1:
         ans = 0
     else:
-        edges = [(w << 32) | (u << 16) | v for w, u, v in zip(nums[4::3], nums[2::3], nums[3::3])]
+        edges = [(w << 34) | (u << 17) | v for w, u, v in zip(nums[4::3], nums[2::3], nums[3::3])]
         edges.sort()
         p = [-1] * n
         total = 0
         taken = 0
         need = n - 1
         for e in edges:
-            w = e >> 32
-            a = (e >> 16) & 65535
+            a = (e >> 17) & 131071
             while p[a] >= 0:
                 g = p[a]
                 if p[g] >= 0:
                     p[a] = p[g]
                 a = g
-            b = e & 65535
+            b = e & 131071
             while p[b] >= 0:
                 g = p[b]
                 if p[g] >= 0:
                     p[b] = p[g]
                 b = g
             if a != b:
+                w = e >> 34
                 if p[a] > p[b]:
                     a, b = b, a
                 p[a] += p[b]

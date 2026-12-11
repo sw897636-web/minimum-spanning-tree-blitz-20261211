@@ -35,10 +35,11 @@ the solver is tuned for constant factors, not just asymptotics:
 - **One read, one split.** The whole file is read once as bytes and split a
   single time; `map(int, ...)` parses the tokens in C.
 - **Packed-integer sort.** Each edge is packed into one Python int
-  `(w << 32) | (u << 16) | v` and the flat list of ints is sorted — measured
-  faster than sorting `(w, u, v)` tuples on the practice test (median 0.155 s
+  `(w << 34) | (u << 17) | v` and the flat list of ints is sorted — measured
+  faster than sorting `(w, u, v)` tuples on the practice test (median 0.149 s
   vs 0.180 s for the tuple version). The packing is collision-free: `w` uses
-  62 bits, `u` and `v` 16 bits each (`n <= 50,000 < 65,536`).
+  62 bits, `u` and `v` 17 bits each (`n <= 50,000 < 131,072`), so the vertex
+  fields stay exact even past 65,536 vertices.
 - **Single-array union-find.** One list holds negative sizes at roots;
   iterative find with path halving, union by size, all inlined in the
   Kruskal loop — no per-edge function calls.
@@ -51,7 +52,8 @@ the solver is tuned for constant factors, not just asymptotics:
 
 `grade-local --driver process` on the kit's 7 public examples: all pass.
 Practice test (`p1-practice`, 17,600 vertices / 50,600 edges, cap 1.5 s):
-median **0.153 s** over 7 runs; two runs produce byte-identical output.
+median **0.149 s** over 7 runs after the 17-bit packing revision (0.153 s
+before it — within run-to-run noise); two runs produce byte-identical output.
 Self-made rule-limit inputs, cross-checked against an independent Prim
 implementation: 50,000 vertices / 100,000 edges (0.308 s), dense 390-vertex
 case (0.176 s), long chain of 49,800 vertices (0.172 s), star of 39,600
